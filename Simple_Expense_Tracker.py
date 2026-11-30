@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 import json
+from budget_checker import check_budget, format_result
 from datetime import datetime
 from expense_validation import validate_expense
 
@@ -27,6 +28,38 @@ class ExpenseTrackerApp:
                     self.root.quit()
                     return 0
 
+    def open_budget_checker(self):
+        window = tk.Toplevel(self.root)
+        window.title("Expense Budget Checker")
+        window.geometry("450x250")
+
+        ttk.Label(window, text="Available budget ($):").pack(pady=5)
+        budget_entry = ttk.Entry(window)
+        budget_entry.pack()
+
+        ttk.Label(window, text="Proposed expense ($):").pack(pady=5)
+        expense_entry = ttk.Entry(window)
+        expense_entry.pack()
+
+        result_label = ttk.Label(window, text="", wraplength=400)
+        result_label.pack(pady=10)
+
+        def calculate():
+            try:
+                result = check_budget(
+                    budget_entry.get(),
+                    expense_entry.get()
+                )
+                result_label.config(text=format_result(result))
+            except ValueError as error:
+                result_label.config(text=f"Invalid input: {error}")
+
+        ttk.Button(
+            window,
+            text="Check",
+            command=calculate
+        ).pack(pady=5)
+
     def create_widgets(self):
         # Main Frame
         main_frame = ttk.Frame(self.root, padding="10")
@@ -49,6 +82,11 @@ class ExpenseTrackerApp:
         self.amount_entry.grid(row=2, column=1, padx=5, pady=2)
 
         ttk.Button(input_frame, text="Add Expense", command=self.add_expense).grid(row=3, column=0, columnspan=2, pady=5)
+        ttk.Button(
+            input_frame,
+            text="Check Budget",
+            command=self.open_budget_checker
+        ).grid(row=4, column=0, columnspan=2, pady=5)
 
         # Category Management Frame
         category_frame = ttk.LabelFrame(main_frame, text="Manage Categories", padding="10")
