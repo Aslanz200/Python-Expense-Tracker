@@ -103,5 +103,44 @@ class BudgetCheckerTests(unittest.TestCase):
             check_budget("1000", "-50")
 
 
+    def test_22_excessive_budget_message(self):
+        with self.assertRaises(ValueError) as context:
+            check_budget("9999999999999999", "350")
+
+        self.assertEqual(
+            str(context.exception),
+            "Amount must not exceed 15 digits."
+        )
+
+    def test_23_excessive_expense_message(self):
+        with self.assertRaises(ValueError) as context:
+            check_budget("1000", "9999999999999999")
+
+        self.assertEqual(
+            str(context.exception),
+            "Amount must not exceed 15 digits."
+        )
+
+    def test_24_maximum_amount_accepted(self):
+        result = check_budget(
+            "999999999999999",
+            "999999999999999"
+        )
+        self.assertTrue(result["approved"])
+        self.assertEqual(result["remaining"], 0)
+
+    def test_25_original_validation_message(self):
+        for value in ["abc", "-50", "0", "", "12.5"]:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError) as context:
+                    check_budget("1000", value)
+
+                self.assertEqual(
+                    str(context.exception),
+                    "Enter positive whole numbers."
+                )
+
+
+
 if __name__ == "__main__":
     unittest.main()
