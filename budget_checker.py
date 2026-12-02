@@ -2,14 +2,18 @@ import re
 
 MAX_DIGITS = 15
 INVALID_MESSAGE = "Enter positive whole numbers."
+LIMIT_MESSAGE = "Amount must not exceed 15 digits."
 
 
 def validate_amount(value):
     if not isinstance(value, str):
         raise ValueError(INVALID_MESSAGE)
 
-    if not re.fullmatch(rf"[0-9]{{1,{MAX_DIGITS}}}", value):
+    if not re.fullmatch(r"[0-9]+", value):
         raise ValueError(INVALID_MESSAGE)
+
+    if len(value) > MAX_DIGITS:
+        raise ValueError(LIMIT_MESSAGE)
 
     amount = int(value)
 
